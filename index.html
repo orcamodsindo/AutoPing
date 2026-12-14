@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Auto Ping Provider</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="wrap">
+
+      <header class="page-head">
+        <h1>Auto Ping — Semua Provider</h1>
+        <p>Bisa dipakai untuk provider apa pun. Default disetel ke <b>Axis Live.On</b> — ganti di pilihan provider di bawah kalau kamu pakai yang lain. Target ping memakai server umum (Cloudflare, Google, 1.1.1.1, Telegram, Discord, Meta, YouTube, Muse.ai, GitHub, Vercel, dan WhatsApp), jadi hasilnya berlaku untuk semua provider.</p>
+      </header>
+
+      <section class="hero" aria-label="Ping terakhir">
+        <div class="hero-top">
+          <div class="target-label">PING KE <b id="targetName">Cloudflare</b><br />via <b id="providerName">Axis Live.On</b></div>
+          <div class="live on" id="liveBadge"><span class="dot" aria-hidden="true"></span><span id="liveText">Berjalan</span></div>
+        </div>
+        <div class="big idle" id="bigPing">—<span class="unit">ms</span></div>
+        <div><span class="status idle" id="statusPill" aria-live="polite">Mengukur…</span></div>
+        <div class="scale" aria-hidden="true">
+          <span class="g"><i></i>Lancar &lt; 80 ms</span>
+          <span class="w"><i></i>Agak lambat 80–150 ms</span>
+          <span class="b"><i></i>Ngelag &gt; 150 ms</span>
+        </div>
+        <div class="telegram-row">
+          <div class="quick-grid">
+            <button class="quick-btn" id="telegramBtn" type="button" data-quick="telegram" aria-pressed="false"><span class="qb-icon" aria-hidden="true">✈️</span><span class="qb-label">Ping Telegram</span></button>
+            <button class="quick-btn" id="discordBtn" type="button" data-quick="discord" aria-pressed="false"><span class="qb-icon" aria-hidden="true">🎮</span><span class="qb-label">Ping Discord</span></button>
+            <button class="quick-btn" id="metaBtn" type="button" data-quick="meta" aria-pressed="false"><span class="qb-icon" aria-hidden="true">♾️</span><span class="qb-label">Ping Meta</span></button>
+            <button class="quick-btn" id="youtubeBtn" type="button" data-quick="youtube" aria-pressed="false"><span class="qb-icon" aria-hidden="true">▶️</span><span class="qb-label">Ping YouTube</span></button>
+            <button class="quick-btn" id="claudeBtn" type="button" data-quick="claude" aria-pressed="false"><span class="qb-icon" aria-hidden="true">🤖</span><span class="qb-label">Ping Muse.ai</span></button>
+            <button class="quick-btn" id="githubBtn" type="button" data-quick="github" aria-pressed="false"><span class="qb-icon" aria-hidden="true">🐙</span><span class="qb-label">Ping GitHub</span></button>
+            <button class="quick-btn" id="vercelBtn" type="button" data-quick="vercel" aria-pressed="false"><span class="qb-icon" aria-hidden="true">▲</span><span class="qb-label">Ping Vercel</span></button>
+            <button class="quick-btn" id="whatsappBtn" type="button" data-quick="whatsapp" aria-pressed="false"><span class="qb-icon" aria-hidden="true">💬</span><span class="qb-label">Ping WhatsApp</span></button>
+          </div>
+          <p class="telegram-note">Server Telegram, Discord, Meta, YouTube, Muse.ai, GitHub, Vercel, dan WhatsApp ada di luar negeri, jadi ms-nya wajar lebih tinggi dari Cloudflare/Google — yang penting pantau lonjakan &amp; timeout-nya.</p>
+          <button id="diagBtn" type="button" aria-pressed="false">🩺 &nbsp;Mode Diagnosa: Cloudflare vs Telegram, Discord, Meta, YouTube, Muse.ai, GitHub, Vercel &amp; WhatsApp</button>
+          <p class="telegram-note">Ping bergantian Cloudflare → Telegram → Discord → Meta → YouTube → Muse.ai → GitHub → Vercel → WhatsApp otomatis. Kesimpulan per layanan keluar setelah 10 ping per target dan makin akurat sampai 20 ping per target: masalahnya di jaringan provider atau di routing ke layanan itu.</p>
+        </div>
+      </section>
+
+      <section class="card diag-panel" id="diagPanel" aria-label="Hasil diagnosa Cloudflare vs Telegram, Discord, Meta, YouTube, Muse.ai, GitHub, Vercel, dan WhatsApp">
+        <h2>🩺 Diagnosa Cloudflare vs Telegram, Discord, Meta, YouTube, Muse.ai, GitHub, Vercel &amp; WhatsApp</h2>
+        <p class="sub">Cloudflare jadi patokan jaringan lokal. Ping bergantian satu-satu (tidak bersamaan) supaya tidak saling mengganggu.</p>
+        <div class="diag-progress" id="diagProgress">Cloudflare 0/20 • Telegram 0/20 • Discord 0/20 • Meta 0/20 • YouTube 0/20 • Muse.ai 0/20 • GitHub 0/20 • Vercel 0/20 • WhatsApp 0/20
+          <div class="bar" aria-hidden="true"><div class="fill" id="diagFill"></div></div>
+        </div>
+        <p class="diag-conclusion" id="diagConclusion" aria-live="polite">Mengumpulkan data…</p>
+        <ul class="diag-services" id="diagServices" aria-label="Kesimpulan per layanan"></ul>
+        <div class="diag-grid">
+          <div class="diag-col cf">
+            <h3><i></i>Cloudflare</h3>
+            <div id="diagCf"></div>
+          </div>
+          <div class="diag-col tg">
+            <h3><i></i>Telegram</h3>
+            <div id="diagTg"></div>
+          </div>
+          <div class="diag-col dc">
+            <h3><i></i>Discord</h3>
+            <div id="diagDc"></div>
+          </div>
+          <div class="diag-col mt">
+            <h3><i></i>Meta</h3>
+            <div id="diagMt"></div>
+          </div>
+          <div class="diag-col yt">
+            <h3><i></i>YouTube</h3>
+            <div id="diagYt"></div>
+          </div>
+          <div class="diag-col mu">
+            <h3><i></i>Muse.ai</h3>
+            <div id="diagMu"></div>
+          </div>
+          <div class="diag-col gh">
+            <h3><i></i>GitHub</h3>
+            <div id="diagGh"></div>
+          </div>
+          <div class="diag-col vc">
+            <h3><i></i>Vercel</h3>
+            <div id="diagVc"></div>
+          </div>
+          <div class="diag-col wa">
+            <h3><i></i>WhatsApp</h3>
+            <div id="diagWa"></div>
+          </div>
+        </div>
+        <div class="diag-legend" aria-hidden="true">
+          <span><i class="lg-cf"></i>Cloudflare</span>
+          <span><i class="lg-tg"></i>Telegram</span>
+          <span><i class="lg-dc"></i>Discord</span>
+          <span><i class="lg-mt"></i>Meta</span>
+          <span><i class="lg-yt"></i>YouTube</span>
+          <span><i class="lg-mu"></i>Muse.ai</span>
+          <span><i class="lg-gh"></i>GitHub</span>
+          <span><i class="lg-vc"></i>Vercel</span>
+          <span><i class="lg-wa"></i>WhatsApp</span>
+          <span>✕ = timeout</span>
+        </div>
+        <canvas id="diagGraph" role="img" aria-label="Grafik perbandingan ping Cloudflare, Telegram, Discord, Meta, YouTube, Muse.ai, GitHub, Vercel, dan WhatsApp"></canvas>
+      </section>
+
+      <section class="card" aria-label="Grafik riwayat ping">
+        <h2>Riwayat ping</h2>
+        <p class="sub">120 ping terakhir. Garis putus-putus = batas ngelag 150 ms. Tanda ✕ merah = timeout.</p>
+        <canvas id="graph" role="img" aria-label="Grafik garis riwayat ping terakhir"></canvas>
+      </section>
+
+      <section class="stats" aria-label="Statistik sesi ini">
+        <div class="stat"><div class="k">Rata-rata</div><div class="v" id="stAvg">—</div></div>
+        <div class="stat"><div class="k">Tercepat</div><div class="v" id="stMin">—</div></div>
+        <div class="stat"><div class="k">Terlambat</div><div class="v" id="stMax">—</div></div>
+        <div class="stat"><div class="k">Jitter</div><div class="v" id="stJitter">—</div></div>
+        <div class="stat" id="statFail"><div class="k">Gagal / timeout</div><div class="v" id="stFail">0<small> %</small></div></div>
+        <div class="stat" id="statSpike"><div class="k">Lonjakan &gt;150 ms</div><div class="v" id="stSpike">0</div></div>
+        <div class="stat"><div class="k">Total ping</div><div class="v" id="stTotal">0</div></div>
+        <div class="stat"><div class="k">Durasi</div><div class="v" id="stDur">0:00</div></div>
+      </section>
+
+      <p class="verdict" id="verdict">Mengumpulkan data… biarkan berjalan beberapa menit, terutama saat terasa ngelag, supaya polanya kelihatan.</p>
+
+      <section class="controls" aria-label="Kontrol">
+        <div class="row">
+          <div class="field field-full">
+            <label for="providerSel">Provider kamu — label untuk log, komplain &amp; panduan APN</label>
+            <select id="providerSel">
+              <option value="Axis Live.On" selected>Axis Live.On</option>
+              <option value="Telkomsel">Telkomsel</option>
+              <option value="IndiHome">IndiHome</option>
+              <option value="XL">XL</option>
+              <option value="Tri (3)">Tri (3)</option>
+              <option value="Indosat IM3">Indosat IM3</option>
+              <option value="Smartfren">Smartfren</option>
+              <option value="by.U">by.U</option>
+              <option value="Biznet">Biznet</option>
+              <option value="MyRepublic">MyRepublic</option>
+              <option value="First Media">First Media</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+        <div class="row">
+          <button id="toggleBtn" type="button">■ &nbsp;Stop</button>
+          <button id="resetBtn" type="button">↺ &nbsp;Reset</button>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label id="lblTarget">Target ping</label>
+            <div class="seg" role="group" aria-labelledby="lblTarget" id="targetSeg">
+              <button type="button" data-target="cloudflare" aria-pressed="true">Cloudflare</button>
+              <button type="button" data-target="google" aria-pressed="false">Google</button>
+              <button type="button" data-target="dns1111" aria-pressed="false">1.1.1.1</button>
+              <button type="button" data-target="telegram" aria-pressed="false">Telegram</button>
+              <button type="button" data-target="discord" aria-pressed="false">Discord</button>
+              <button type="button" data-target="meta" aria-pressed="false">Meta</button>
+              <button type="button" data-target="youtube" aria-pressed="false">YouTube</button>
+              <button type="button" data-target="claude" aria-pressed="false">Muse.ai</button>
+              <button type="button" data-target="github" aria-pressed="false">GitHub</button>
+              <button type="button" data-target="vercel" aria-pressed="false">Vercel</button>
+              <button type="button" data-target="whatsapp" aria-pressed="false">WhatsApp</button>
+            </div>
+          </div>
+          <div class="field">
+            <label id="lblInterval">Interval</label>
+            <div class="seg" role="group" aria-labelledby="lblInterval" id="intervalSeg">
+              <button type="button" data-interval="500" aria-pressed="false">0,5 dtk</button>
+              <button type="button" data-interval="1000" aria-pressed="true">1 dtk</button>
+              <button type="button" data-interval="2000" aria-pressed="false">2 dtk</button>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <button id="wakeBtn" type="button" aria-pressed="false">☀ &nbsp;Layar tetap nyala</button>
+        </div>
+        <div class="row">
+          <button id="exportBtn" type="button">💾 &nbsp;Save log.txt ke Download</button>
+        </div>
+        <p class="save-confirm" id="saveConfirm" aria-live="polite"></p>
+        <p class="hint" id="wakeHint">“Layar tetap nyala” mencegah HP tidur selama pemantauan, jadi ping tidak terputus di tengah jalan. Log yang disimpan berisi <b>semua</b> ping sejak mulai, bukan cuma lonjakannya.</p>
+      </section>
+
+      <section class="card apn-card" id="apnCard" aria-label="Panduan APN terbaik sesuai provider">
+        <h2 id="apnTitle">📶 APN Terbaik Axis Live.On</h2>
+        <p class="apn-intro" id="apnIntro"></p>
+        <div class="apn-table" id="apnTable"></div>
+        <button id="copyApnBtn" type="button">📋 &nbsp;Salin setting APN</button>
+        <p class="copy-confirm" id="copyApnConfirm" aria-live="polite"></p>
+        <h3 id="apnStepsTitle">Cara pasang di Android</h3>
+        <ol class="apn-steps" id="apnSteps"></ol>
+        <div class="apn-note" id="apnNote"></div>
+      </section>
+
+      <section class="card" aria-label="Log lonjakan">
+        <div class="log-head">
+          <h2>Log lonjakan &amp; timeout</h2>
+          <span class="sub" id="logCount">0 kejadian</span>
+        </div>
+        <p class="empty" id="logEmpty">Belum ada lonjakan di atas 150 ms atau timeout. Kalau nanti muncul, jam kejadiannya tercatat di sini — ini yang bisa dilampirkan saat komplain ke provider.</p>
+        <ul id="logList"></ul>
+      </section>
+
+      <section class="notes">
+        <h2>Catatan jujur</h2>
+        <p>Browser tidak bisa mengirim ping ICMP asli, jadi alat ini mengukur latensi HTTPS ke target di atas. Angkanya cenderung sedikit lebih tinggi dari ping ICMP, tapi lonjakan dan timeout akibat lag tetap terlihat jelas.</p>
+        <p>Target <b>Telegram</b> memakai file ringan resmi di <code>telegram.org</code>, <b>Discord</b> memakai endpoint gateway resmi <code>discord.com/api/v10/gateway</code> (respons ±35 byte, tanpa token/login), <b>Meta</b> memakai favicon resmi <code>meta.com</code>, <b>YouTube</b> memakai favicon resmi <code>youtube.com</code> (±1,1 KB), <b>Muse.ai</b> memakai favicon <code>muse.ai</code>, <b>GitHub</b> memakai favicon resmi <code>github.com</code> (±6,5 KB), <b>Vercel</b> memakai <code>vercel.com/robots.txt</code> yang cuma ±0,8 KB (favicon Vercel ±15 KB, terlalu berat untuk ping tiap detik), dan <b>WhatsApp</b> memakai favicon resmi <code>whatsapp.com</code> (±3,6 KB, tanpa login/nomor HP) — jadi tiap ping tidak membebani kuota. Karena servernya di luar negeri, angka ms semuanya wajar lebih tinggi dari Cloudflare/Google — bandingkan lonjakannya, bukan angka mutlaknya.</p>
+        <p>Auto ping ini menjaga koneksi agar tidak idle, tapi <b>tidak menyembuhkan lag dari sisi provider</b>. Manfaat utamanya: bukti. Jalankan beberapa menit saat ngelag, lalu save log.txt dan kirim ke provider.</p>
+        <p>Di PC/laptop, ping asli bisa dijalankan dari Command Prompt / Terminal: <code>ping 1.1.1.1 -t</code> (tekan Ctrl+C untuk berhenti dan melihat ringkasannya).</p>
+      </section>
+
+    </main>
+
+    <script src="script.js"></script>
+  </body>
+</html>
